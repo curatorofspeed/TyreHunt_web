@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#0A0B0E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800;900&family=Racing+Sans+One&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Barlow+Condensed:ital,wght@0,700;0,800;1,700&family=Racing+Sans+One&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --carbon:#0A0B0E; --panel:#13151B; --panel2:#171A21;
@@ -132,7 +132,42 @@ table.data th{font:700 9px var(--disp);letter-spacing:.14em;color:var(--muted);t
 #mapinfo{margin-top:11px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:rgba(8,9,12,.96);border:1px solid var(--line);border-radius:999px;padding:11px 18px;font:700 12px var(--disp);opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
 #toast.on{opacity:1}
-@media(max-width:640px){ main{padding:14px} .tile b{font-size:23px} }
+/* ---------- studio: Car / Bike of the Day posters ---------- */
+.stgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:16px;align-items:start}
+.stcard{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.sthead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+.sthead .t{font-weight:800;font-size:13px;letter-spacing:.1em}
+.sthead .d,.strow .d{font:600 11px var(--mono);color:var(--muted);margin-top:4px;line-height:1.5}
+.stwrap{position:relative;border-radius:10px;overflow:hidden;background:#000;border:1px solid var(--line)}
+.stwrap canvas{display:block;width:100%;height:auto;cursor:grab;touch-action:none}
+.stwrap canvas:active{cursor:grabbing}
+.stwrap canvas:focus-visible{outline:2px solid var(--ember);outline-offset:-2px;border-radius:10px}
+.stwrap.drop::after{content:"DROP THE PHOTO";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,11,14,.82);border:2px dashed var(--ember);border-radius:10px;font:800 12px var(--disp);letter-spacing:.2em;color:var(--ember)}
+.strow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.stres{font:600 11px var(--mono);color:var(--gold);line-height:1.5}
+.stres:not(:empty){margin-top:7px}
+.stlbl{font:800 9.5px var(--disp);letter-spacing:.2em;color:var(--muted);text-transform:uppercase}
+.stzoom{display:flex;align-items:center;gap:8px;flex:1;min-width:180px}
+.stzoom input{flex:1;accent-color:var(--ember)}
+.stshots{display:flex;gap:6px;flex-wrap:wrap;order:3;flex:1 1 100%}
+.stshots:empty{display:none}
+.stshots .d{font:600 11px var(--mono);color:var(--muted)}
+.stshot{width:46px;height:46px;border-radius:8px;border:2px solid var(--line);background:#000 center/cover no-repeat;padding:0}
+.stshot[aria-pressed="true"]{border-color:var(--ember)}
+.stfile{position:relative;overflow:hidden}
+.stfile input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.stfile:focus-within{outline:2px solid var(--ember);outline-offset:2px}
+.stfields{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.stfields label{display:block;font:800 9.5px var(--disp);letter-spacing:.16em;color:var(--muted);text-transform:uppercase}
+.stfields input,#stCaption{display:block;width:100%;margin-top:5px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;color:var(--ink);font:600 13px var(--disp);padding:9px 10px;letter-spacing:0;text-transform:none}
+.stfields input:focus,#stCaption:focus,#stDay:focus{outline:none;border-color:var(--s2)}
+.stfields .wide{grid-column:1/-1}
+.stspec{display:grid;grid-template-columns:2fr 3fr;gap:9px}
+#stDay{flex:0 0 auto;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--ink);font:600 13px var(--disp);padding:8px 10px;color-scheme:dark}
+#stCaption{min-height:170px;resize:vertical;font:500 12.5px/1.6 var(--mono)}
+@media(max-width:640px){ main{padding:14px} .tile b{font-size:23px} .stfields input,#stCaption,#stDay{font-size:16px} .stfields{grid-template-columns:1fr} }
+/* the tab list wraps to several rows on a phone; pinned, it covered a third of the screen */
+@media(max-width:760px){ header.top{position:static} }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -170,6 +205,7 @@ table.data th{font:700 9px var(--disp);letter-spacing:.14em;color:var(--muted);t
       <button data-v="judge">Judge</button>
       <button data-v="roster">Rosters</button>
       <button data-v="meets">Meets</button>
+      <button data-v="studio">Studio</button>
     </nav>
     <div class="who"><span id="whoami"></span><button class="btn sm" id="refresh">↻ REFRESH</button><button class="btn sm" id="signout">SIGN OUT</button></div>
   </header>
@@ -353,6 +389,26 @@ table.data th{font:700 9px var(--disp);letter-spacing:.14em;color:var(--muted);t
       <div id="mtRequests" style="margin-top:22px"></div>
     </section>
 
+    <!-- STUDIO -->
+    <section class="view" id="v-studio">
+      <div class="tools" style="align-items:center">
+        <button class="btn sm" id="stPrev" aria-label="Previous day">&#9664;</button>
+        <input type="date" id="stDay" aria-label="Poster day">
+        <button class="btn sm" id="stNext" aria-label="Next day">&#9654;</button>
+        <button class="btn sm" id="stToday">TODAY</button>
+        <span class="pill" id="stNo">&mdash;</span>
+        <span style="flex:1"></span>
+        <button class="btn sm hot" id="stBoth">SAVE BOTH IMAGES</button>
+      </div>
+      <p class="note" style="margin:0 0 14px">Car and Bike of the Day posters at 1080 &times; 1350. The text is drafted from the Registry entry; change anything, then SAVE TEXT to keep it. For the photo, pick a hunter&rsquo;s shot, or choose, drop or paste your own. Your own photos stay in this browser. Drag the poster to move the photo, and zoom with the slider or the scroll wheel.</p>
+      <div class="stgrid" id="stGrid"></div>
+      <h2 class="sec" style="margin-top:24px">Post caption</h2>
+      <div class="card">
+        <textarea id="stCaption" aria-label="Post caption" spellcheck="true"></textarea>
+        <div class="strow"><button class="btn sm" id="stCopy">COPY CAPTION</button></div>
+      </div>
+    </section>
+
     <!-- MAP -->
     <section class="view" id="v-map">
       <div class="tools">
@@ -477,6 +533,7 @@ function gotoTab(v){
   if(v === "judge") loadJudge();
   if(v === "roster") loadRosters();
   if(v === "meets") loadMeets();
+  if(v === "studio") openStudio();
 }
 document.querySelector("nav.tabs").addEventListener("click", e => {
   const b = e.target.closest("button"); if(!b) return;
@@ -1352,6 +1409,650 @@ $("mapinfo").addEventListener("click", async e => {
   catch(err){ toast("Delete failed"); }
 });
 window.addEventListener("resize", ()=>{ if($("v-map").classList.contains("on")) drawMap(); });
+
+/* ================= STUDIO: Car / Bike of the Day posters =================
+   Drew's poster design, 1080 x 1350: wordmark and label, rule, number and
+   date, make, model, years, photo, tagline, three spec cells, rule, dare
+   and URL. The text comes from car_of_the_day.poster, drafted by the
+   cotd-poster function from the Registry lore; until a draft exists it
+   falls back to the lore itself. Photos: a hunter's shot of the car
+   (admin_cotd_photos, any date) or the operator's own file, which never
+   leaves the browser. */
+const SD_EPOCH = Date.UTC(2026, 8, 15);   // No. 001 = 15 Sep 2026, the first Car of the Day
+const PW = 1080, PH = 1350, PM = 45, PTW = PW - PM * 2;
+const P_CYAN = "#62CDF5", P_INK = "#F2F3F6", P_SOFT = "#C9CDD4", P_BG = "#0A0D11", P_CLEAR = "rgba(10,13,17,0)";
+const SD_LANES = ["car", "moto"];
+const SD_MONTHS = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+const SD_MAKES = ["Harley-Davidson","Land Rover","Range Rover","Alfa Romeo","Aston Martin","Rolls-Royce","Mercedes-Benz","Mercedes-AMG","John Deere","De Tomaso","Moto Guzzi","Royal Enfield","MV Agusta","Austin-Healey","International Harvester"];
+const SD = { built:false, day:null, gen:0, cards:{}, fonts:null, cap:{}, wide:1, active:"car", capDirty:false };
+
+const F_WORD = s => "700 " + s + "px 'Racing Sans One', Archivo, sans-serif";
+const F_COND = (w, s, it) => (it ? "italic " : "") + w + " " + s + "px 'Barlow Condensed', 'Archivo Narrow', sans-serif";
+const F_MONO = s => "500 " + s + "px 'JetBrains Mono', ui-monospace, monospace";
+
+function sdLocalDay(){ const z = new Date(); return z.getFullYear() + "-" + String(z.getMonth() + 1).padStart(2, "0") + "-" + String(z.getDate()).padStart(2, "0"); }
+function sdShift(day, n){ const t = new Date(day + "T12:00:00Z"); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); }
+function sdNo(day){ const n = Math.round((Date.parse(day + "T00:00:00Z") - SD_EPOCH) / 864e5) + 1; return n >= 1 ? String(n).padStart(3, "0") : "000"; }
+function sdDate(day){ const p = day.split("-"); return p[2] + " " + SD_MONTHS[+p[1] - 1] + " " + p[0]; }
+function sdShotUrl(path){ return IMG_BASE + String(path).split("/").map(encodeURIComponent).join("/"); }
+
+/* ---- fonts: wait for them, then measure cap heights once ---- */
+function sdMakeFont(x, size){
+  const base = "900 " + size + "px Archivo, sans-serif";
+  x.font = "expanded " + base;
+  if (!/archivo/i.test(x.font)) x.font = base;           // a canvas that rejects the stretch keyword
+  if ("fontStretch" in x) x.fontStretch = "expanded";
+}
+function sdMeasure(){
+  const x = document.createElement("canvas").getContext("2d");
+  const cap = f => { x.font = f; const m = x.measureText("H"); return (m.actualBoundingBoxAscent || 70) / 100; };
+  SD.cap = { word: cap(F_WORD(100)), c800: cap(F_COND(800, 100)), c700: cap(F_COND(700, 100)), it: cap(F_COND(700, 100, true)) };
+  sdMakeFont(x, 100);
+  SD.cap.make = (x.measureText("H").actualBoundingBoxAscent || 72) / 100;
+  const wide = x.measureText("GMC").width;
+  x.font = "900 100px Archivo, sans-serif";
+  if ("fontStretch" in x) x.fontStretch = "normal";
+  const plain = x.measureText("GMC").width;
+  // the expanded cut only shows where canvas honours font-stretch; elsewhere stretch the normal cut
+  SD.wide = wide > plain * 1.08 ? 1 : 1.22;
+}
+function sdFonts(){
+  if (!SD.fonts){
+    SD.fonts = Promise.all([F_WORD(40), F_COND(700, 40), F_COND(800, 40), F_COND(700, 40, true), "900 40px Archivo", "expanded 900 40px Archivo", F_MONO(20)]
+      .map(f => document.fonts.load(f, "AZaz09").catch(() => null)))
+      .then(() => document.fonts.ready).catch(() => null).then(sdMeasure);
+  }
+  return SD.fonts;
+}
+
+/* ---- canvas text helpers ---- */
+function pSpaced(x, text, px, y, em, align){      // letter-spaced, glyph by glyph (ctx.letterSpacing isn't everywhere)
+  const size = parseFloat((/(\d+(?:\.\d+)?)px/.exec(x.font) || [0, 20])[1]), gap = size * em;
+  const ch = Array.from(text), ws = ch.map(c => x.measureText(c).width);
+  const w = ws.reduce((a, b) => a + b, 0) + gap * Math.max(0, ch.length - 1);
+  let cx = align === "right" ? px - w : align === "center" ? px - w / 2 : px;
+  const keep = x.textAlign; x.textAlign = "left";
+  ch.forEach((c, i) => { x.fillText(c, cx, y); cx += ws[i] + gap; });
+  x.textAlign = keep;
+  return w;
+}
+function pFit(x, text, fontAt, max, min, maxW){
+  let s = max;
+  for (;;){ x.font = fontAt(s); if (s <= min || x.measureText(text).width <= maxW) return s; s = Math.max(min, s - 2); }
+}
+function pLines(x, text, maxW){
+  const out = []; let line = "";
+  text.split(/\s+/).filter(Boolean).forEach(w => {
+    const t = line ? line + " " + w : w;
+    if (line && x.measureText(t).width > maxW){ out.push(line); line = w; } else line = t;
+  });
+  if (line) out.push(line);
+  return out;
+}
+function pEllipsis(x, text, maxW){
+  if (x.measureText(text).width <= maxW) return text;
+  let t = text;
+  while (t.length > 1 && x.measureText(t + "…").width > maxW) t = t.slice(0, -1);
+  return t.trim() + "…";
+}
+
+/* ---- the poster ---- */
+function sdFeather(x, dx, dy, dw, dh){   // blend a photo that doesn't fill the poster into the background
+  const F = 150;
+  const band = (x0, y0, x1, y1, w, h, from, to) => {
+    const g = x.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, from); g.addColorStop(1, to);
+    x.fillStyle = g; x.fillRect(Math.min(x0, x1), Math.min(y0, y1), w, h);
+  };
+  x.fillStyle = P_BG;
+  if (dy > 0){ x.fillRect(0, 0, PW, dy); band(0, dy, 0, dy + F, PW, F, P_BG, P_CLEAR); }
+  const b = dy + dh;
+  if (b < PH){ x.fillStyle = P_BG; x.fillRect(0, b, PW, PH - b); band(0, b, 0, b - F, PW, F, P_BG, P_CLEAR); }
+  if (dx > 0){ x.fillStyle = P_BG; x.fillRect(0, 0, dx, PH); band(dx, 0, dx + F, 0, F, PH, P_BG, P_CLEAR); }
+  const r = dx + dw;
+  if (r < PW){ x.fillStyle = P_BG; x.fillRect(r, 0, PW - r, PH); band(r, 0, r - F, 0, F, PH, P_BG, P_CLEAR); }
+}
+function sdDraw(card){
+  const x = card.ctx, t = card.text, U = v => String(v || "").replace(/\s+/g, " ").trim().toUpperCase();
+  const day = SD.day || sdLocalDay();
+  x.save();
+  x.setTransform(1, 0, 0, 1, 0, 0);
+  if ("fontStretch" in x) x.fontStretch = "normal";
+  x.textBaseline = "alphabetic"; x.textAlign = "left";
+  x.fillStyle = P_BG; x.fillRect(0, 0, PW, PH);
+
+  // photo: covers at least the car band (y 260-1140), centred on y 700, then the operator's framing
+  const im = card.img;
+  if (im){
+    const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height;
+    const s = Math.max(PW / iw, 880 / ih) * card.frame.z;
+    const dw = iw * s, dh = ih * s, dx = (PW - dw) / 2 + card.frame.x, dy = 700 - dh / 2 + card.frame.y;
+    x.drawImage(im, dx, dy, dw, dh);
+    sdFeather(x, dx, dy, dw, dh);
+    card.res.textContent = s > 1.6 ? "Small photo (" + iw + " \u00D7 " + ih + "): it is enlarged " + s.toFixed(1) + "\u00D7 here, so it will look soft." : "";
+  } else {
+    card.res.textContent = "";
+    const g = x.createRadialGradient(540, 690, 30, 540, 690, 760);
+    g.addColorStop(0, "#1B232D"); g.addColorStop(1, P_BG);
+    x.fillStyle = g; x.fillRect(0, 0, PW, PH);
+  }
+  // legibility: a dark sky behind the titles, near-black behind the tagline and specs
+  let g = x.createLinearGradient(0, 0, 0, 620);
+  g.addColorStop(0, "rgba(8,10,13,.9)"); g.addColorStop(.45, "rgba(8,10,13,.55)"); g.addColorStop(1, "rgba(8,10,13,0)");
+  x.fillStyle = g; x.fillRect(0, 0, PW, 620);
+  g = x.createLinearGradient(0, 860, 0, PH);
+  g.addColorStop(0, P_CLEAR); g.addColorStop(.33, "rgba(10,13,17,.84)"); g.addColorStop(.6, "rgba(10,13,17,.97)"); g.addColorStop(1, P_BG);
+  x.fillStyle = g; x.fillRect(0, 860, PW, PH - 860);
+
+  // header: wordmark, label, rule, number and date, photo credit
+  x.font = F_WORD(100);
+  const ws = Math.min(52, 100 * 292 / (x.measureText("TYRE HUNT").width || 292));
+  x.font = F_WORD(ws); x.fillStyle = P_INK;
+  x.fillText("TYRE HUNT", PM, 66);
+  x.fillStyle = P_CYAN; x.font = F_COND(700, 36);
+  pSpaced(x, card.lane === "moto" ? "BIKE OF THE DAY" : "CAR OF THE DAY", PW - PM, 64, .03, "right");
+  x.fillRect(PM, 82, PTW, 2);
+  x.fillStyle = P_SOFT; x.font = F_MONO(21);
+  pSpaced(x, sdNo(day) + " / " + sdDate(day), PM, 121, .06);
+  const credit = U(t.credit).slice(0, 40);
+  if (credit){
+    x.fillStyle = "rgba(242,243,246,.72)"; x.font = F_MONO(18);
+    pSpaced(x, "PHOTO " + credit, PW - PM, 121, .06, "right");
+  }
+
+  // make (wide black), model (condensed), years (cyan italic)
+  let top = 150;
+  const make = U(t.make), model = U(t.model), years = U(t.years);
+  if (make){
+    const r = SD.cap.make || .72, k = SD.wide || 1;
+    let s = 74 / r;
+    sdMakeFont(x, s);
+    const mw = x.measureText(make).width * k;
+    if (mw > PTW){ s *= PTW / mw; sdMakeFont(x, s); }
+    const cap = s * r;
+    x.fillStyle = P_INK;
+    x.save(); x.translate(PM, top + cap); x.scale(k, 1); x.fillText(make, 0, 0); x.restore();
+    if ("fontStretch" in x) x.fontStretch = "normal";
+    top += cap + 17;
+  }
+  if (model){
+    const r = SD.cap.c800 || .7, capMax = make ? 142 : 168, minOne = 96 / r;
+    let s = pFit(x, model, v => F_COND(800, v), capMax / r, minOne, PTW), lines = [model];
+    if (x.measureText(model).width > PTW){
+      s = minOne;
+      for (;;){
+        x.font = F_COND(800, s); lines = pLines(x, model, PTW);
+        if ((lines.length <= 2 && lines.every(l => x.measureText(l).width <= PTW)) || s <= 60 / r) break;
+        s -= 2;
+      }
+      lines = lines.slice(0, 2);
+    }
+    const cap = s * r, lh = cap + 14;
+    x.fillStyle = P_INK;
+    lines.forEach((l, i) => x.fillText(pEllipsis(x, l, PTW), PM, top + cap + i * lh));
+    top += cap + (lines.length - 1) * lh + 16;
+  }
+  if (years){
+    const r = SD.cap.it || .7;
+    x.font = F_COND(700, 44 / r, true); x.fillStyle = P_CYAN;
+    x.fillText(pEllipsis(x, years, PTW), PM, top + 44);
+  }
+
+  // tagline, centred; two lines only when it can't fit one
+  const tag = U(t.tagline);
+  if (tag){
+    const r = SD.cap.c800 || .7;
+    const s = pFit(x, tag, v => F_COND(800, v), 56 / r, 44 / r, PTW);
+    const lines = x.measureText(tag).width > PTW ? pLines(x, tag, PTW).slice(0, 2) : [tag];
+    const lh = s * r + 12;
+    x.textAlign = "center"; x.fillStyle = P_CYAN;
+    lines.forEach((l, i) => x.fillText(pEllipsis(x, l, PTW), PW / 2, 1083 - (lines.length - 1 - i) * lh));
+    x.textAlign = "left";
+  }
+
+  // three spec cells
+  const COLS = [[117, 366], [454, 721], [805, PW - PM]];
+  const specs = (t.specs || []).slice(0, 3);
+  const filled = [0, 1, 2].map(i => !!(specs[i] && (String(specs[i].label || "").trim() || String(specs[i].value || "").trim())));
+  if (filled.some(Boolean)){
+    x.fillStyle = P_CYAN;
+    if (filled[0] && filled[1]) x.fillRect(383, 1123, 2, 79);
+    if (filled[1] && filled[2]) x.fillRect(738, 1123, 2, 79);
+    specs.forEach((c, i) => {
+      if (!c) return;
+      const lx = COLS[i][0], maxW = COLS[i][1] - lx;
+      if (c.label){ x.fillStyle = P_SOFT; x.font = F_MONO(20); pSpaced(x, U(c.label).slice(0, 14), lx, 1145, .1); }
+      if (c.value){
+        const r = SD.cap.c700 || .7, v = U(c.value);
+        pFit(x, v, z => F_COND(700, z), 34 / r, 24 / r, maxW);
+        x.fillStyle = P_INK; x.fillText(pEllipsis(x, v, maxW), lx, 1196);
+      }
+    });
+  }
+
+  // footer
+  x.fillStyle = P_CYAN; x.fillRect(PM, 1246, PTW, 2);
+  x.fillStyle = P_INK; x.font = F_MONO(21);
+  pSpaced(x, "WHAT WILL YOU SPOT TODAY?", PM, 1297, .16);
+  x.fillStyle = P_CYAN; x.font = F_COND(700, 38); x.textAlign = "right";
+  x.fillText("tyrehunt.app", PW - PM, 1298);
+  x.restore();
+  sdQueueBlob(card);
+}
+// keep a finished PNG ready, so a phone's share sheet opens inside the tap
+function sdQueueBlob(card){
+  card.blob = null; clearTimeout(card.blobT);
+  const gen = ++card.drawn;
+  card.blobT = setTimeout(() => {
+    try{ card.canvas.toBlob(b => { if (card.drawn === gen) card.blob = b; }, "image/png"); }catch(e){ card.blob = null; }
+  }, 450);
+}
+function sdSoon(card){ if (card.soon) return; card.soon = setTimeout(() => { card.soon = 0; sdDraw(card); }, 16); }
+
+/* ---- text: the drafted poster, else the Registry entry ---- */
+function sdEmptyText(){ return { make:"", model:"", years:"", tagline:"", credit:"", specs:[{ label:"", value:"" }, { label:"", value:"" }, { label:"", value:"" }] }; }
+function sdFallback(row, lore, headline){
+  const name = String((row && row.name) || "").trim();
+  let make = "", model = name;
+  const multi = SD_MAKES.find(m => name.toLowerCase().startsWith(m.toLowerCase() + " "));
+  if (multi){ make = name.slice(0, multi.length); model = name.slice(multi.length + 1); }
+  else if (name.indexOf(" ") > 0){ make = name.slice(0, name.indexOf(" ")); model = name.slice(name.indexOf(" ") + 1); }
+  const num = String((lore && lore.numbers) || "");
+  let years = "", m = num.match(/(\d{4})\s*[-–]\s*(\d{4})/);
+  if (m) years = m[1] + "–" + m[2];
+  else if ((m = num.match(/\b(?:from|since)\s+(\d{4})/i))) years = "From " + m[1];
+  const specs = num.split(/[,;]\s*/).map(v => v.trim()).filter(Boolean).map(v => {
+    if (/^\d{4}\s*[-–]\s*\d{4}$/.test(v)) return { label:"Years", value:v.replace(/\s*[-–]\s*/, "–"), y:1 };
+    if (/^(from|since)\s+\d{4}$/i.test(v)) return { label:"Since", value:v.replace(/^(from|since)\s+/i, ""), y:1 };
+    if (/\bbuilt\b/i.test(v)) return { label:"Built", value:v.replace(/\s*\bbuilt\b/i, "").trim() };
+    if (/(\d\s?cc\b|\d\s?L\b|\bV\d+\b|v-twin|flat-?(four|six|twin)|\b(single|twin|triple|four|six|eight|twelve)\b|rotary|stroke)/i.test(v)) return { label:"Engine", value:v };
+    return { label:"", value:v };
+  }).filter(c => c.label || c.value.length <= 16).sort((a, b) => (a.y || 0) - (b.y || 0)).slice(0, 3);   // years already have their own line
+  while (specs.length < 3) specs.push({ label:"", value:"" });
+  return { make, model, years, tagline: headline || "", specs: specs.map(c => ({ label:c.label, value:c.value })) };
+}
+function sdTextFrom(p, row, lore, headline){
+  const fb = sdFallback(row, lore, headline), t = sdEmptyText();
+  const pick = k => (p && typeof p[k] === "string" ? p[k] : fb[k]);   // "" in a poster is deliberate (no make)
+  t.make = pick("make"); t.model = pick("model") || fb.model; t.years = pick("years"); t.tagline = pick("tagline") || fb.tagline;
+  const sp = p && Array.isArray(p.specs) && p.specs.length ? p.specs : fb.specs;
+  t.specs = [0, 1, 2].map(i => ({ label: String((sp[i] || {}).label || ""), value: String((sp[i] || {}).value || "") }));
+  t.credit = p && typeof p.credit === "string" ? p.credit : "";
+  return t;
+}
+
+/* ---- cards ---- */
+function sdCardHtml(lane){
+  const label = lane === "moto" ? "Bike of the Day" : "Car of the Day";
+  const f = (k, lab, max, cls) => '<label' + (cls ? ' class="' + cls + '"' : '') + '>' + lab +
+    '<input data-k="' + k + '" maxlength="' + max + '" autocomplete="off" spellcheck="false"></label>';
+  return '<article class="stcard" data-lane="' + lane + '" aria-label="' + label + ' poster">' +
+    '<div class="sthead"><div><div class="t">' + label.toUpperCase() + '</div><div class="d" data-f="name">Loading…</div></div>' +
+      '<button class="btn sm" data-act="redraft">REDRAFT TEXT</button></div>' +
+    '<div class="stwrap"><canvas width="' + PW + '" height="' + PH + '" tabindex="0" role="img" aria-label="' + label +
+      ' poster preview. Drag it, or use the arrow keys, to move the photo. Plus and minus zoom, 0 resets."></canvas></div>' +
+    '<div class="stres" data-f="res"></div>' +
+    '<div class="strow"><span class="stlbl">Photo</span><div class="stshots" data-f="shots"></div>' +
+      '<label class="btn sm stfile">CHOOSE FILE<input type="file" accept="image/*" data-f="file" aria-label="Choose your own photo"></label>' +
+      '<button class="btn sm" data-act="nophoto">NO PHOTO</button></div>' +
+    '<div class="strow"><label class="stlbl stzoom">Zoom <input type="range" min="100" max="300" step="1" value="100" data-f="zoom"></label>' +
+      '<button class="btn sm" data-act="reframe">RESET FRAME</button></div>' +
+    '<div class="stfields">' + f("make", "Make", 24) + f("model", "Model", 34) + f("years", "Years line", 30) + f("credit", "Photo credit", 40) +
+      f("tagline", "Tagline", 48, "wide") +
+      [0, 1, 2].map(i => '<div class="stspec wide">' + f("l" + i, "Spec " + (i + 1), 14) + f("v" + i, "Value", 24) + '</div>').join("") + '</div>' +
+    '<div class="strow"><button class="btn sm" data-act="save">SAVE TEXT</button>' +
+      '<button class="btn sm hot" data-act="png">SAVE IMAGE</button>' +
+      '<span class="d" data-f="status" role="status" aria-live="polite"></span></div>' +
+  '</article>';
+}
+const sdq = (card, sel) => card.el.querySelector(sel);
+function sdStatus(card, msg){ sdq(card, '[data-f="status"]').textContent = msg || ""; }
+function sdFill(card){
+  const t = card.text;
+  card.el.querySelectorAll("[data-k]").forEach(inp => {
+    const k = inp.dataset.k, m = /^([lv])(\d)$/.exec(k);
+    inp.value = m ? ((t.specs[+m[2]] || {})[m[1] === "l" ? "label" : "value"] || "") : (t[k] || "");
+  });
+  sdq(card, '[data-f="zoom"]').value = Math.round(card.frame.z * 100);
+}
+function sdShots(card){
+  const box = sdq(card, '[data-f="shots"]');
+  box.textContent = "";
+  if (!card.shots.length){
+    const sp = document.createElement("span"); sp.className = "d";
+    sp.textContent = card.row ? "No hunter shots of this one yet." : "";
+    box.appendChild(sp); return;
+  }
+  card.shots.forEach(sh => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "stshot"; b.dataset.shot = String(sh.id);
+    b.style.backgroundImage = 'url("' + sdShotUrl(sh.img_path).replace(/"/g, "%22") + '")';
+    b.setAttribute("aria-label", "Use @" + (sh.handle || "hunter") + "'s shot" + (sh.likes ? ", " + sh.likes + " likes" : ""));
+    b.setAttribute("aria-pressed", card.shot && card.shot.id === sh.id ? "true" : "false");
+    box.appendChild(b);
+  });
+}
+function sdFrame(f){
+  const n = (v, lo, hi, d) => (typeof v === "number" && isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d);
+  return { z: n(f && f.z, 1, 3, 1), x: n(f && f.x, -PW, PW, 0), y: n(f && f.y, -PH, PH, 0) };
+}
+function sdLoadImg(src){
+  return new Promise(res => {
+    const im = new Image(); let done = false;
+    const end = v => { if (!done){ done = true; res(v); } };
+    im.crossOrigin = "anonymous";        // keeps the canvas exportable
+    im.onload = () => end(im); im.onerror = () => end(null);
+    setTimeout(() => end(null), 15000);
+    im.src = src;
+  });
+}
+async function sdUseShot(card, sh){
+  const saved = card.poster && card.poster.photo && card.poster.photo.capture === sh.id ? card.poster.photo.frame : null;
+  card.shot = sh; card.frame = sdFrame(saved);
+  if (card.autoCredit || !card.text.credit){ card.text.credit = sh.handle ? "@" + sh.handle : ""; card.autoCredit = true; }
+  sdFill(card); sdShots(card); sdCaptionRefresh();
+  const gen = SD.gen;
+  // the query string keeps a cached non-CORS copy of the file from tainting the canvas
+  const im = await sdLoadImg(sdShotUrl(sh.img_path) + "?studio=1");
+  if (gen !== SD.gen || card.shot !== sh) return;
+  if (!im){ sdStatus(card, "Couldn't load that photo."); return; }
+  card.img = im; sdDraw(card);
+}
+function sdUseFile(card, file){
+  if (!file || !/^image\//i.test(file.type || "")){ toast("That isn't an image file"); return; }
+  const url = URL.createObjectURL(file), im = new Image(), gen = SD.gen;
+  im.onload = () => {
+    if (gen !== SD.gen){ URL.revokeObjectURL(url); return; }
+    if (card.ownUrl) URL.revokeObjectURL(card.ownUrl);
+    card.ownUrl = url; card.img = im; card.shot = null; card.frame = sdFrame(null);
+    if (card.autoCredit){ card.text.credit = ""; card.autoCredit = false; }
+    sdFill(card); sdShots(card); sdDraw(card); sdCaptionRefresh();
+    sdStatus(card, "Your photo. It stays in this browser.");
+  };
+  im.onerror = () => { URL.revokeObjectURL(url); toast("Couldn't read that image"); };
+  im.src = url;
+}
+function sdNudge(card, dx, dy){
+  card.frame.x = Math.max(-PW, Math.min(PW, card.frame.x + dx));
+  card.frame.y = Math.max(-PH, Math.min(PH, card.frame.y + dy));
+  sdSoon(card);
+}
+function sdZoom(card, f){
+  card.frame.z = Math.max(1, Math.min(3, card.frame.z * f));
+  sdq(card, '[data-f="zoom"]').value = Math.round(card.frame.z * 100);
+  sdSoon(card);
+}
+
+/* ---- server: draft and save the text ---- */
+async function sdDraft(day, lane, force){
+  const gen = SD.gen, lanes = lane ? [lane] : SD_LANES;
+  let data = null;
+  try{
+    const body = { day, force: !!force };
+    if (lane) body.lane = lane;
+    const r = await sb.functions.invoke("cotd-poster", { body });
+    if (r.error) throw r.error;
+    data = r.data;
+  }catch(e){ data = null; }
+  if (gen !== SD.gen) return;
+  lanes.forEach(l => {
+    const card = SD.cards[l];
+    if (!card.row) return;
+    const p = data && data.posters ? data.posters[day + "|" + l] : null;
+    if (!p || p.for !== card.row.name){
+      sdStatus(card, force ? "Couldn't redraft. Try again in a minute." : "Couldn't draft the text, so this is the Registry entry.");
+      return;
+    }
+    if (card.dirty && !force){ sdStatus(card, "A draft arrived, but your edits were kept."); return; }
+    const credit = card.text.credit;
+    card.poster = p; card.text = sdTextFrom(p, card.row, card.lore, card.headline); card.text.credit = credit;
+    card.dirty = false;
+    sdFill(card); sdDraw(card);
+    sdStatus(card, force ? "Redrafted." : "Text drafted from the Registry entry.");
+  });
+  sdCaptionRefresh();
+}
+async function sdSaveText(card, btn){
+  if (!card.row) return;
+  const day = SD.day, gen = SD.gen, t = card.text, at = new Date().toISOString();
+  const p = { for: card.row.name, make: t.make.trim(), model: t.model.trim(), years: t.years.trim(), tagline: t.tagline.trim(),
+    specs: t.specs.map(c => ({ label: c.label.trim(), value: c.value.trim() })), credit: t.credit.trim(), by: "operator", at };
+  if (card.shot) p.photo = { capture: card.shot.id, frame: { z: +card.frame.z.toFixed(3), x: Math.round(card.frame.x), y: Math.round(card.frame.y) } };
+  btn.disabled = true;
+  try{
+    const { data, error } = await sb.from("car_of_the_day").update({ poster: p, updated_at: at })
+      .eq("day", day).eq("lane", card.lane).eq("name", card.row.name).select("day");
+    if (error || !data || !data.length) throw error || new Error("no row");
+    if (gen === SD.gen){ card.poster = p; card.dirty = false; sdStatus(card, "Saved."); }
+  }catch(e){ if (gen === SD.gen) sdStatus(card, "Couldn't save the text."); }
+  btn.disabled = false;
+}
+
+/* ---- export ---- */
+function sdFileName(card){ return "tyrehunt-" + sdNo(SD.day) + "-" + (card.lane === "moto" ? "bike" : "car") + "-of-the-day-" + SD.day + ".png"; }
+function sdBlob(card){
+  if (card.blob) return Promise.resolve(card.blob);
+  return new Promise(res => { try{ card.canvas.toBlob(b => res(b), "image/png"); }catch(e){ res(null); } });
+}
+async function sdExport(lanes, btn){
+  const cards = lanes.map(l => SD.cards[l]).filter(c => c && c.row);
+  if (!cards.length){ toast("Nothing to save for this day"); return; }
+  btn.disabled = true;
+  try{
+    const blobs = await Promise.all(cards.map(sdBlob));
+    if (blobs.some(b => !b)){ toast("Couldn't render the image"); return; }
+    const files = blobs.map((b, i) => new File([b], sdFileName(cards[i]), { type: "image/png" }));
+    const touch = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+    if (touch && navigator.canShare && navigator.canShare({ files })){
+      try{ await navigator.share({ files }); return; }
+      catch(e){ if (e && e.name === "AbortError") return; }
+    }
+    files.forEach((f, i) => setTimeout(() => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(f); a.download = f.name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    }, i * 500));
+    toast(files.length > 1 ? "Saved both images" : "Saved the image");
+  } finally { btn.disabled = false; }
+}
+
+/* ---- caption ---- */
+function sdCaptionText(){
+  const cards = SD_LANES.map(l => SD.cards[l]).filter(c => c && c.row);
+  if (!cards.length || !SD.day) return "";
+  const kind = c => (c.lane === "moto" ? "Bike" : "Car");
+  const p = SD.day.split("-"), when = +p[2] + " " + SD_MONTHS[+p[1] - 1].charAt(0) + SD_MONTHS[+p[1] - 1].slice(1).toLowerCase() + " " + p[0];
+  const out = [cards.map(kind).join(" & ") + " of the Day · No. " + sdNo(SD.day) + " · " + when, ""];
+  cards.forEach(c => {
+    const say = String(c.headline || c.text.tagline || "").trim().replace(/[.\s]*$/, "");
+    out.push(kind(c).toUpperCase() + ": " + c.row.name + (c.text.years.trim() ? ", " + c.text.years.trim().replace(/^(From|Since)\b/, m => m.toLowerCase()) : "") + "." + (say ? " " + say + "." : ""));
+  });
+  const credits = cards.filter(c => c.text.credit.trim()).map(c => kind(c) + " photo: " + c.text.credit.trim());
+  if (credits.length) out.push("", credits.join(" · "));
+  out.push("", "Spot one, shoot it, and it goes in your garage. What will you spot today?", "tyrehunt.app", "",
+    "#TyreHunt #CarSpotting" + (cards.some(c => c.lane === "car") ? " #CarOfTheDay" : "") + (cards.some(c => c.lane === "moto") ? " #BikeOfTheDay" : ""));
+  return out.join("\n");
+}
+function sdCaptionRefresh(){ if (!SD.capDirty) $("stCaption").value = sdCaptionText(); }
+async function sdCopyCaption(){
+  const v = $("stCaption").value;
+  try{ await navigator.clipboard.writeText(v); toast("Caption copied"); }
+  catch(e){
+    $("stCaption").select();
+    try{ document.execCommand("copy"); toast("Caption copied"); }catch(_){ toast("Select the caption and copy it"); }
+  }
+}
+
+/* ---- wiring ---- */
+function sdWire(card){
+  const el = card.el, c = card.canvas;
+  el.addEventListener("focusin", () => { SD.active = card.lane; });
+  el.addEventListener("pointerdown", () => { SD.active = card.lane; });
+  el.addEventListener("input", e => {
+    const ds = e.target.dataset || {};
+    if (ds.k){
+      const m = /^([lv])(\d)$/.exec(ds.k);
+      if (m) card.text.specs[+m[2]][m[1] === "l" ? "label" : "value"] = e.target.value;
+      else card.text[ds.k] = e.target.value;
+      if (ds.k === "credit") card.autoCredit = false;
+      card.dirty = true; sdSoon(card); sdCaptionRefresh();
+    } else if (ds.f === "zoom"){ card.frame.z = (+e.target.value || 100) / 100; sdSoon(card); }
+  });
+  el.addEventListener("change", e => {
+    const ds = e.target.dataset || {};
+    if (ds.f === "file" && e.target.files && e.target.files[0]){ sdUseFile(card, e.target.files[0]); e.target.value = ""; }
+  });
+  el.addEventListener("click", e => {
+    const sh = e.target.closest(".stshot");
+    if (sh){ const s = card.shots.find(v => String(v.id) === sh.dataset.shot); if (s) sdUseShot(card, s); return; }
+    const b = e.target.closest("button[data-act]");
+    if (!b || b.disabled) return;
+    const act = b.dataset.act;
+    if (act === "nophoto"){
+      card.img = null; card.shot = null;
+      if (card.autoCredit){ card.text.credit = ""; card.autoCredit = false; }
+      sdFill(card); sdShots(card); sdDraw(card); sdCaptionRefresh();
+    } else if (act === "reframe"){ card.frame = sdFrame(null); sdFill(card); sdDraw(card); }
+    else if (act === "save") sdSaveText(card, b);
+    else if (act === "png") sdExport([card.lane], b);
+    else if (act === "redraft"){
+      if (!card.row) return;
+      if ((card.dirty || (card.poster && card.poster.by === "operator")) && b.textContent !== "TAP AGAIN"){
+        b.textContent = "TAP AGAIN"; clearTimeout(card.arm);
+        card.arm = setTimeout(() => { b.textContent = "REDRAFT TEXT"; }, 3500);
+        sdStatus(card, "A redraft replaces your text. Tap again to go ahead.");
+        return;
+      }
+      clearTimeout(card.arm); b.textContent = "REDRAFT TEXT"; b.disabled = true;
+      sdStatus(card, "Redrafting…");
+      sdDraft(SD.day, card.lane, true).finally(() => { b.disabled = false; });
+    }
+  });
+  // drag to move the photo, wheel or keys to zoom
+  let drag = null;
+  c.addEventListener("pointerdown", e => {
+    if (!card.img) return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    try{ c.setPointerCapture(e.pointerId); }catch(_){}
+  });
+  c.addEventListener("pointermove", e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const k = PW / (c.getBoundingClientRect().width || PW);
+    sdNudge(card, (e.clientX - drag.x) * k, (e.clientY - drag.y) * k);
+    drag.x = e.clientX; drag.y = e.clientY;
+  });
+  const end = () => { drag = null; };
+  c.addEventListener("pointerup", end); c.addEventListener("pointercancel", end);
+  c.addEventListener("wheel", e => { if (!card.img) return; e.preventDefault(); sdZoom(card, e.deltaY < 0 ? 1.06 : 1 / 1.06); }, { passive: false });
+  c.addEventListener("keydown", e => {
+    if (!card.img) return;
+    const step = e.shiftKey ? 80 : 20;
+    const mv = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+    if (mv){ e.preventDefault(); sdNudge(card, mv[0], mv[1]); }
+    else if (e.key === "+" || e.key === "="){ e.preventDefault(); sdZoom(card, 1.1); }
+    else if (e.key === "-" || e.key === "_"){ e.preventDefault(); sdZoom(card, 1 / 1.1); }
+    else if (e.key === "0"){ e.preventDefault(); card.frame = sdFrame(null); sdFill(card); sdDraw(card); }
+  });
+  // drop a photo on the poster
+  const wrap = sdq(card, ".stwrap");
+  wrap.addEventListener("dragover", e => {
+    if (Array.from((e.dataTransfer && e.dataTransfer.types) || []).includes("Files")){ e.preventDefault(); wrap.classList.add("drop"); }
+  });
+  wrap.addEventListener("dragleave", () => wrap.classList.remove("drop"));
+  wrap.addEventListener("drop", e => {
+    e.preventDefault(); wrap.classList.remove("drop");
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) sdUseFile(card, f);
+  });
+}
+function sdBuild(){
+  $("stGrid").innerHTML = SD_LANES.map(sdCardHtml).join("");
+  SD_LANES.forEach(l => {
+    const el = document.querySelector('.stcard[data-lane="' + l + '"]'), canvas = el.querySelector("canvas");
+    const card = { lane: l, el, canvas, ctx: canvas.getContext("2d"), row: null, lore: null, headline: null, poster: null,
+      text: sdEmptyText(), img: null, shot: null, shots: [], frame: sdFrame(null), dirty: false, autoCredit: false,
+      blob: null, blobT: 0, drawn: 0, soon: 0, arm: 0, ownUrl: null };
+    card.res = el.querySelector('[data-f="res"]');
+    SD.cards[l] = card; sdWire(card);
+  });
+  $("stDay").addEventListener("change", () => { const v = $("stDay").value; if (/^\d{4}-\d{2}-\d{2}$/.test(v) && v !== SD.day) sdLoad(v); });
+  $("stPrev").addEventListener("click", () => sdLoad(sdShift(SD.day || sdLocalDay(), -1)));
+  $("stNext").addEventListener("click", () => sdLoad(sdShift(SD.day || sdLocalDay(), 1)));
+  $("stToday").addEventListener("click", () => sdLoad(sdLocalDay()));
+  $("stBoth").addEventListener("click", e => { if (!e.currentTarget.disabled) sdExport(SD_LANES, e.currentTarget); });
+  $("stCaption").addEventListener("input", () => { SD.capDirty = true; });
+  $("stCopy").addEventListener("click", sdCopyCaption);
+  document.addEventListener("paste", e => {
+    if (!$("v-studio").classList.contains("on")) return;
+    const tg = e.target;
+    if (tg && (tg.tagName === "INPUT" || tg.tagName === "TEXTAREA")) return;   // pasting text into a field
+    const item = Array.from((e.clipboardData && e.clipboardData.items) || []).find(i => i.kind === "file" && /^image\//.test(i.type));
+    if (!item) return;
+    e.preventDefault();
+    sdUseFile(SD.cards[SD.active] || SD.cards.car, item.getAsFile());
+  });
+  SD.built = true;
+}
+async function sdLoad(day){
+  if (!SD.built) sdBuild();
+  SD.day = day; SD.capDirty = false;
+  const gen = ++SD.gen;
+  $("stDay").value = day;
+  $("stNo").textContent = "No. " + sdNo(day) + " · " + sdDate(day);
+  SD_LANES.forEach(l => {
+    const card = SD.cards[l];
+    if (card.ownUrl){ URL.revokeObjectURL(card.ownUrl); card.ownUrl = null; }
+    Object.assign(card, { row: null, lore: null, headline: null, poster: null, text: sdEmptyText(), img: null, shot: null,
+      shots: [], frame: sdFrame(null), dirty: false, autoCredit: false });
+    sdq(card, '[data-f="name"]').textContent = "Loading…";
+    sdFill(card); sdShots(card); sdStatus(card, "");
+  });
+  $("stCaption").value = "";
+  await sdFonts();
+  if (gen !== SD.gen) return;
+  SD_LANES.forEach(l => sdDraw(SD.cards[l]));
+  let rows = [], lore = [], shots = [];
+  try{
+    const r1 = await sb.from("car_of_the_day").select("day,lane,name,headline,headline_for,status,poster").eq("day", day);
+    if (r1.error) throw r1.error;
+    rows = r1.data || [];
+    const names = rows.map(r => r.name);
+    const [r2, r3] = await Promise.all([
+      names.length ? sb.from("registry_lore").select("lane,name,tier,matters,numbers,note").in("name", names) : Promise.resolve({ data: [] }),
+      sb.rpc("admin_cotd_photos", { d: day, lim: 8 }),
+    ]);
+    lore = (r2 && r2.data) || [];
+    shots = (r3 && !r3.error && r3.data) || [];
+  }catch(e){
+    if (gen === SD.gen) SD_LANES.forEach(l => { sdq(SD.cards[l], '[data-f="name"]').textContent = "—"; sdStatus(SD.cards[l], "Couldn't load this day."); });
+    return;
+  }
+  if (gen !== SD.gen) return;
+  const missing = [];
+  SD_LANES.forEach(l => {
+    const card = SD.cards[l], row = rows.find(r => r.lane === l);
+    if (!row){ sdq(card, '[data-f="name"]').textContent = "No pick stored for this day"; sdShots(card); sdDraw(card); return; }
+    card.row = row;
+    card.lore = lore.find(v => v.lane === l && v.name === row.name) || {};
+    card.headline = row.status === "approved" && row.headline && (!row.headline_for || row.headline_for === row.name) ? row.headline : null;
+    card.poster = row.poster && row.poster.for === row.name ? row.poster : null;
+    card.text = sdTextFrom(card.poster, row, card.lore, card.headline);
+    card.shots = shots.filter(s => s.lane === l);
+    sdq(card, '[data-f="name"]').textContent = row.name + (card.lore.tier ? " · " + card.lore.tier : "");
+    sdFill(card); sdShots(card); sdDraw(card);
+    const saved = card.poster && card.poster.photo ? card.shots.find(s => s.id === card.poster.photo.capture) : null;
+    const pick = saved || card.shots[0] || null;
+    if (pick) sdUseShot(card, pick);
+    if (!card.poster){ missing.push(l); sdStatus(card, "Drafting the text…"); }
+    else sdStatus(card, card.poster.by === "operator" ? "Your saved text." : "Text drafted from the Registry entry.");
+  });
+  sdCaptionRefresh();
+  if (missing.length) sdDraft(day, missing.length === 1 ? missing[0] : null, false);
+}
+function openStudio(){
+  if (!SD.built) sdBuild();
+  if (!SD.day) sdLoad(sdLocalDay());
+}
 })();
 </script>
 </body>
