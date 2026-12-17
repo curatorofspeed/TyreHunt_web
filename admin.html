@@ -62,6 +62,16 @@ h2.sec:first-child{margin-top:0}
 /* ---------- tiles ---------- */
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:11px}
 .tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:15px 16px}
+.fnrow{display:grid;grid-template-columns:minmax(120px,200px) 1fr minmax(92px,auto);gap:12px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.fnrow:first-child{border-top:0}
+.fnrow .fl{font:700 12px var(--disp);color:var(--ink)}
+.fnrow .fl small{display:block;font:600 10px var(--mono);color:var(--muted);margin-top:2px}
+.fnbar{height:10px;border-radius:5px;background:rgba(255,255,255,.05);overflow:hidden}
+.fnbar i{display:block;height:100%;border-radius:5px;background:var(--s2)}
+.fnrow.side .fnbar i{background:var(--s1)}
+.fnrow .fn{font:800 13px var(--mono);text-align:right;white-space:nowrap}
+.fnrow .fn span{font:600 10.5px var(--mono);color:var(--muted);margin-left:6px}
+@media(max-width:560px){ .fnrow{grid-template-columns:1fr auto;row-gap:6px} .fnrow .fnbar{grid-column:1/-1;grid-row:2;height:8px} }
 .tile b{display:block;font:900 28px var(--mono);letter-spacing:-.02em;line-height:1}
 .tile span{display:block;font:700 9px var(--disp);letter-spacing:.18em;color:var(--muted);text-transform:uppercase;margin-top:7px}
 .tile.warn b{color:var(--gold)} .tile.bad b{color:var(--bad)} .tile.good b{color:var(--ok)}
@@ -227,6 +237,17 @@ table.data th{font:700 9px var(--disp);letter-spacing:.14em;color:var(--muted);t
       <div id="topShots" class="gal"></div>
       <h2 class="sec">Top hunters · by captures</h2>
       <div id="topHunters"></div>
+      <div class="secrow"><h2 class="sec">New devices · first steps</h2>
+        <div class="seg" id="fnSeg">
+          <button data-d="7">7 DAYS</button>
+          <button data-d="30" class="on">30 DAYS</button>
+          <button data-d="3650">ALL</button>
+        </div>
+      </div>
+      <div class="card">
+        <div id="funnel" aria-live="polite"><div class="empty">Loading…</div></div>
+        <p class="note">Each step counts once per new phone or browser, from Dec 17 2026. Phones that used the app before then aren't counted. Anonymous daily totals only. A shot taken signed out waits until sign-in, so sign-ins can outnumber shots. Opening in the browser and again from the home screen counts as two devices.</p>
+      </div>
       <h2 class="sec">Last 30 days</h2>
       <div class="card">
         <div class="chead">
@@ -568,7 +589,47 @@ async function loadOverview(){
     const { data } = await sb.rpc("admin_daily", { days: 30 });
     drawChart(data || []);
   }catch(e){}
+  loadFunnel();
 }
+
+/* ---- first-time funnel (anonymous per-day step counts) ---- */
+let fnDays = 30;
+const FN_LABEL = {
+  open:     ["Opened the app", "first visit on a new phone or browser"],
+  intro:    ["Past the welcome screen", "tapped start, or joined a meet"],
+  cam_ok:   ["Camera working", ""],
+  cam_no:   ["Refused the camera", "at least once"],
+  cam_none: ["No camera found", "mostly computers"],
+  shot:     ["Took a first shot", "camera or photo library"],
+  signin:   ["Signed in", ""],
+  capture:  ["First capture kept", "landed in the Garage"]
+};
+const FN_SIDE = { cam_no: 1, cam_none: 1 };
+async function loadFunnel(){
+  const box = $("funnel");
+  try{
+    const { data, error } = await sb.rpc("admin_funnel", { days: fnDays });
+    if (error) throw error;
+    const rows = data || [];
+    const open = +((rows.find(r => r.step === "open") || {}).n) || 0;
+    if (!rows.length){ box.innerHTML = '<div class="empty">Funnel unavailable.</div>'; return; }
+    box.innerHTML = rows.map(r => {
+      const n = +r.n || 0, lab = FN_LABEL[r.step] || [r.step, ""];
+      const pct = open ? Math.round(n / open * 100) : 0;
+      const w = open ? Math.min(100, n / open * 100) : 0;
+      return '<div class="fnrow' + (FN_SIDE[r.step] ? ' side' : '') + '">' +
+        '<div class="fl">' + esc(lab[0]) + (lab[1] ? '<small>' + esc(lab[1]) + '</small>' : '') + '</div>' +
+        '<div class="fnbar" aria-hidden="true"><i style="width:' + w.toFixed(1) + '%"></i></div>' +
+        '<div class="fn">' + n + (r.step !== "open" && open ? '<span>' + pct + '%</span>' : '') + '</div></div>';
+    }).join("") + (open ? "" : '<div class="note" style="margin-top:6px">No new devices in this window yet.</div>');
+  }catch(e){ box.innerHTML = '<div class="empty">Funnel unavailable.</div>'; }
+}
+$("fnSeg").addEventListener("click", e => {
+  const b = e.target.closest("button"); if(!b) return;
+  fnDays = +b.dataset.d || 30;
+  document.querySelectorAll("#fnSeg button").forEach(x => x.classList.toggle("on", x === b));
+  loadFunnel();
+});
 
 /* ---- line chart: 3 series, one axis (all are counts/day) ---- */
 let chartRows = [];
